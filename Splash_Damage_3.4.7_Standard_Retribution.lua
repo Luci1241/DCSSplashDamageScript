@@ -3916,6 +3916,22 @@ function scheduleCookOffFlares(coords, cookOffCount, cookOffDuration, flareColor
 end
 
 
+local function getAGL(obj)
+    if not obj or not obj:isExist() then return 0 end
+    local okp, p = pcall(function() return obj:getPoint() end)
+    if not okp or not p then return 0 end
+    local okg, ground = pcall(land.getHeight, { x = p.x, y = p.z })
+    if not okg or not ground then return p.y end
+    return p.y - ground
+end
+
+local antiRadiationMissiles = {
+    ["AGM_88"] = true, ["AGM_45A"] = true, ["AGM_45B"] = true,
+    ["AGM_122"] = true, ["ALARM"] = true, ["Kh25MPU"] = true,
+    ["Kh58"] = true, ["LD_10"] = true, ["X_25MP"] = true,
+    ["X_58"] = true, ["MAKO_A2G_C"] = true,
+}
+
 function track_wpns()
     --Prune stale recentExplosions entries
     local now = timer.getTime()
@@ -7671,22 +7687,6 @@ function onDeadEvent(event)
 end
 
 
-
-local function getAGL(obj)
-    if not obj or not obj:isExist() then return 0 end
-    local okp, p = pcall(function() return obj:getPoint() end)
-    if not okp or not p then return 0 end
-    local okg, ground = pcall(land.getHeight, { x = p.x, y = p.z })
-    if not okg or not ground then return p.y end
-    return p.y - ground
-end
-
-local antiRadiationMissiles = {
-    ["AGM_88"] = true, ["AGM_45A"] = true, ["AGM_45B"] = true,
-    ["AGM_122"] = true, ["ALARM"] = true, ["Kh25MPU"] = true,
-    ["Kh58"] = true, ["LD_10"] = true, ["X_25MP"] = true,
-    ["X_58"] = true, ["MAKO_A2G_C"] = true,
-}
 
 function explodeObject(args)
     local point = args[1]
